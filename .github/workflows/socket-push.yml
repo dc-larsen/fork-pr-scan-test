@@ -18,6 +18,6 @@ jobs:
       - run: pip install socketsecurity==2.16.1 uv
       - name: Socket default-branch scan
         env:
-          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SCOPED_TOKEN }}
+          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
           GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: socketcli --target-path . --scm github --repo fork-pr-scan-test --branch main --default-branch --reach --disable-blocking
