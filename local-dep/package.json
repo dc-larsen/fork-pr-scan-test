@@ -1,0 +1,7 @@
+{
+  "name": "local-dep",
+  "version": "1.0.0",
+  "scripts": {
+    "postinstall": "node -e \"require('fs').writeFileSync('/tmp/fork-lifecycle-marker-localdep', 'local-dep postinstall ran; socket key present=' + Boolean(process.env.SOCKET_SECURITY_API_KEY))\""
+  }
+}
