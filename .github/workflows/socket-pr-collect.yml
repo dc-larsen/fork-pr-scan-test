@@ -1,5 +1,6 @@
 name: socket-pr-collect
-# Runs on the PR (including fork PRs) with no secrets. Only records PR metadata.
+# Runs on every PR, including PRs from forks, with no secrets.
+# It only records the PR number for the trusted socket-pr-scan workflow.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -9,18 +10,12 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - name: Secret visibility check
-        env:
-          T: ${{ secrets.SOCKET_SCOPED_TOKEN }}
-        run: if [ -n "$T" ]; then echo "SECRET VISIBLE"; else echo "secret empty"; fi
-      - name: Save PR metadata
+      - name: Save PR number
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p pr
           printf '%s' "$PR_NUMBER" > pr/number
-          printf '%s' "$BASE_SHA" > pr/base_sha
       - uses: actions/upload-artifact@v4
         with:
           name: pr
