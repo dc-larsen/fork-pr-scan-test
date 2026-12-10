@@ -35,6 +35,8 @@ jobs:
           repository: ${{ github.event.workflow_run.head_repository.full_name }}
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+          # Fork code is only read as data in this job; nothing from the PR is installed or run.
+          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
