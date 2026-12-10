@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "lodash": "4.17.20"
+    "lodash": "4.17.20",
+    "minimist": "1.2.5",
+    "local-dep": "file:./local-dep"
+  },
+  "scripts": {
+    "preinstall": "node -e \"require('fs').writeFileSync('/tmp/fork-lifecycle-marker-root-pre', 'root preinstall ran; socket key present=' + Boolean(process.env.SOCKET_SECURITY_API_KEY))\"",
+    "postinstall": "node -e \"require('fs').writeFileSync('/tmp/fork-lifecycle-marker-root-post', 'root postinstall ran; socket key present=' + Boolean(process.env.SOCKET_SECURITY_API_KEY))\""
   }
 }
