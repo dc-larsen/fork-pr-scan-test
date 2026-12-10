@@ -56,7 +56,7 @@ jobs:
           GITHUB_EVENT_NAME=pull_request EVENT_ACTION=synchronize PR_NUMBER="$PR" \
           GITHUB_SHA="$HEAD_SHA" GITHUB_REF="refs/pull/$PR/merge" GITHUB_REF_NAME="$PR/merge" \
           GITHUB_HEAD_REF="$HEAD_BRANCH" GITHUB_BASE_REF=main \
-          socketcli --target-path . --scm github --repo fork-pr-scan-test \
+          socketcli --target-path . --scm github --repo fork-pr-scan-test --branch "$HEAD_BRANCH" \
             --no-default-branch --reach --strict-blocking --base-commit-sha "$BASE"
       - name: Lifecycle script marker check
         if: always()
