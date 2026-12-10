@@ -1,0 +1,61 @@
+name: socket-pr-scan
+# Runs from the default branch with the Socket secret. Treats the PR's files and
+# the artifact as untrusted data: no install, build or test step from the PR.
+on:
+  workflow_run:
+    workflows: [socket-pr-collect]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+  issues: write
+jobs:
+  scan:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "socket-pr-scan definition from default branch"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr
+          path: pr
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate PR metadata
+        id: meta
+        run: |
+          PR=$(head -c 20 pr/number); BASE=$(head -c 64 pr/base_sha)
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "bad PR number"; exit 1; }
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "bad base sha"; exit 1; }
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install socketsecurity==2.16.1 uv
+      - name: Socket PR scan
+        env:
+          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SCOPED_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.meta.outputs.pr }}
+          BASE: ${{ steps.meta.outputs.base }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          GITHUB_EVENT_NAME=pull_request EVENT_ACTION=synchronize PR_NUMBER="$PR" \
+          GITHUB_SHA="$HEAD_SHA" GITHUB_REF="refs/pull/$PR/merge" GITHUB_REF_NAME="$PR/merge" \
+          GITHUB_HEAD_REF="$HEAD_BRANCH" GITHUB_BASE_REF=main \
+          socketcli --target-path . --scm github --repo fork-pr-scan-test \
+            --no-default-branch --reach --strict-blocking --base-commit-sha "$BASE"
+      - name: Lifecycle script marker check
+        if: always()
+        run: ls -la /tmp/fork-lifecycle-marker* 2>/dev/null && cat /tmp/fork-lifecycle-marker* || echo "no marker found"

@@ -1,0 +1,23 @@
+name: socket-push
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  socket-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install socketsecurity==2.16.1 uv
+      - name: Socket default-branch scan
+        env:
+          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SCOPED_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: socketcli --target-path . --scm github --repo fork-pr-scan-test --branch main --default-branch --reach --disable-blocking
